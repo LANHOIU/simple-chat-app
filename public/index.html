@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单聊天测试</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 简单聊天测试应用</h1>
+        <div class="status" id="status">
+            <div class="status-dot"></div>
+            <span>检查连接状态...</span>
+        </div>
+        
+        <div class="card">
+            <h2>后端API测试</h2>
+            <button onclick="testBackend()">测试后端连接</button>
+            <div id="apiResult" class="result"></div>
+        </div>
+
+        <div class="card">
+            <h2>健康检查</h2>
+            <button onclick="checkHealth()">检查服务器健康</button>
+            <div id="healthResult" class="result"></div>
+        </div>
+
+        <div class="card">
+            <h2>简易聊天</h2>
+            <div class="chat-box">
+                <div id="messages" class="messages">
+                    <div class="message system">欢迎使用简易聊天测试！</div>
+                </div>
+                <div class="input-area">
+                    <input type="text" id="messageInput" placeholder="输入消息...">
+                    <button onclick="sendMessage()">发送</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="info">
+            <h3>部署信息</h3>
+            <p>这个应用用于测试Vercel部署是否正常</p>
+            <p>如果所有功能都工作，说明部署成功</p>
+        </div>
+    </div>
+
+    <script>
+        // 更新状态指示器
+        function updateStatus(connected) {
+            const statusDot = document.querySelector('.status-dot');
+            const statusText = document.querySelector('#status span');
+            
+            if (connected) {
+                statusDot.style.backgroundColor = '#4CAF50';
+                statusText.textContent = '连接正常';
+            } else {
+                statusDot.style.backgroundColor = '#f44336';
+                statusText.textContent = '连接失败';
+            }
+        }
+
+        // 测试后端API
+        async function testBackend() {
+            const resultDiv = document.getElementById('apiResult');
+            resultDiv.innerHTML = '🔄 正在测试后端连接...';
+            
+            try {
+                const response = await fetch('/api/test');
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    ✅ <strong>后端测试成功！</strong><br>
+                    消息: ${data.message}<br>
+                    服务器时间: ${data.serverTime}<br>
+                    状态: ${data.success ? '成功' : '失败'}
+                `;
+                updateStatus(true);
+            } catch (error) {
+                resultDiv.innerHTML = `❌ <strong>后端测试失败！</strong><br>错误: ${error.message}`;
+                updateStatus(false);
+            }
+        }
+
+        // 检查健康状态
+        async function checkHealth() {
+            const resultDiv = document.getElementById('healthResult');
+            resultDiv.innerHTML = '🔄 正在检查服务器健康状态...';
+            
+            try {
+                const startTime = Date.now();
+                const response = await fetch('/api/health');
+                const endTime = Date.now();
+                const data = await response.json();
+                
+                const responseTime = endTime - startTime;
+                
+                resultDiv.innerHTML = `
+                    ✅ <strong>服务器健康！</strong><br>
+                    状态: ${data.status}<br>
+                    消息: ${data.message}<br>
+                    环境: ${data.environment}<br>
+                    响应时间: ${responseTime}ms
+                `;
+                updateStatus(true);
+            } catch (error) {
+                resultDiv.innerHTML = `❌ <strong>健康检查失败！</strong><br>错误: ${error.message}`;
+                updateStatus(false);
+            }
+        }
+
+        // 简易聊天功能（前端模拟）
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const messages = document.getElementById('messages');
+            
+            if (input.value.trim()) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message user';
+                messageDiv.innerHTML = `<strong>您:</strong> ${input.value}`;
+                
+                messages.appendChild(messageDiv);
+                input.value = '';
+                messages.scrollTop = messages.scrollHeight;
+                
+                // 模拟回复
+                setTimeout(() => {
+                    const replyDiv = document.createElement('div');
+                    replyDiv.className = 'message bot';
+                    replyDiv.innerHTML = '<strong>机器人:</strong> 收到您的消息！这是一个前端模拟回复。';
+                    messages.appendChild(replyDiv);
+                    messages.scrollTop = messages.scrollHeight;
+                }, 1000);
+            }
+        }
+
+        // 页面加载时自动测试
+        window.onload = function() {
+            checkHealth();
+        };
+    </script>
+</body>
+</html>
